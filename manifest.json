@@ -1,0 +1,26 @@
+{
+  "name": "CRT 차트랩 터미널",
+  "short_name": "CRT 차트랩",
+  "description": "4H CRT 기준봉·스윕 자동 탐지 차트, 뉴욕 킬존·4H 마감 카운트다운, 김치프리미엄·공포탐욕·펀딩비 레이더, 거시경제 캘린더, 손익비·청산가 계산기와 매매 복기 일지를 한 화면에 담은 트레이더용 터미널.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090B",
+  "theme_color": "#07090B",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "실시간 차트", "short_name": "차트", "url": "./#chart", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "시장 현황 & 김프", "short_name": "시장", "url": "./#market", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "거시 캘린더", "short_name": "캘린더", "url": "./#macro", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "트레이더 도구함", "short_name": "도구", "url": "./#tools", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
