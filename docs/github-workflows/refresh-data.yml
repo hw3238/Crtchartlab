@@ -1,0 +1,39 @@
+name: Refresh macro calendar snapshot
+
+# ForexFactory FF 주간 캘린더(nfs.faireconomy.media)는 CORS 헤더가 없어 브라우저가 직접 못 부른다.
+# GitHub Actions 러너(서버)가 대신 내려받아 data/ff_calendar_thisweek.json 을 갱신·커밋하고,
+# 사이트는 같은 출처의 이 스냅샷을 읽는다.
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 매일 08:17 KST (23:17 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch ForexFactory weekly calendar
+        run: python3 scripts/refresh_calendar.py
+
+      - name: Commit snapshot if changed
+        run: |
+          if git diff --quiet -- data/ff_calendar_thisweek.json data/ff_calendar_meta.json; then
+            echo "스냅샷 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ff_calendar_thisweek.json data/ff_calendar_meta.json
+          git commit -m "chore: refresh ForexFactory calendar snapshot"
+          git push

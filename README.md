@@ -3,7 +3,7 @@
 > 4H CRT(Candle Range Theory) 구조·킬존·김프·펀딩비·손익비 도구를 한 화면에 담은 **트레이더용 정적 웹·앱(PWA)**.
 > 빌드 없는 순수 HTML/CSS/ES 모듈 + GitHub Pages 배포.
 
-**라이브:** https://hw3238.github.io/Crtchartlab/
+**라이브:** https://hw3238.github.io/Crtchartlab/ (HTTP 200 확인 · GitHub Pages, `gh-pages` 브랜치 서빙)
 **저장소:** https://github.com/hw3238/Crtchartlab
 
 ![데스크톱 프리뷰](./preview-desktop.png)
@@ -34,7 +34,7 @@
 ### 3. 거시경제 캘린더 (`#macro`)
 - **ForexFactory FF 주간 캘린더**를 KST로 변환, 날짜별 그룹, `전체 / 고중요 / USD` 필터, 다음 고중요 지표 카운트다운, 이번 주 고중요 일정 목록
 - 글로벌 스냅샷 카드(전체 시총·24h 거래대금·USD/KRW·BTC 도미넌스)
-- **CORS 대응**: ForexFactory 원본 피드(`nfs.faireconomy.media`)는 `Access-Control-Allow-Origin` 헤더가 없어 브라우저 직접 호출이 차단됩니다. 그래서 GitHub Actions(`.github/workflows/refresh-data.yml`, 매일 08:17 KST)가 서버 측에서 내려받아 `data/ff_calendar_thisweek.json` 스냅샷으로 커밋하고, 사이트는 같은 출처의 그 파일을 읽습니다. 화면에는 `FF 스냅샷 · 시각` 배지와 "FF 라이브 직접 시도" 버튼이 있고, 라이브 시도가 CORS로 막히면 스냅샷을 유지합니다(프록시 미사용).
+- **CORS 대응**: ForexFactory 원본 피드(`nfs.faireconomy.media`)는 `Access-Control-Allow-Origin` 헤더가 없어 브라우저 직접 호출이 차단됩니다. 그래서 서버 측에서 내려받아 `data/ff_calendar_thisweek.json` 스냅샷으로 저장하고(자동화: `docs/github-workflows/refresh-data.yml`, 수동: `scripts/refresh_calendar.py`), 사이트는 같은 출처의 그 파일을 읽습니다. 화면에는 `FF 스냅샷 · 시각` 배지와 "FF 라이브 직접 시도" 버튼이 있고, 라이브 시도가 CORS로 막히면 스냅샷을 유지합니다(프록시 미사용).
 
 ### 4. CRT 세션 & 실전 체크 (`#session`)
 - UTC 4H 캔들 마감 카운트다운 + 진행 바 + KST/UTC 마감 시각
@@ -65,7 +65,7 @@
 | 공포·탐욕 | `api.alternative.me/fng/?limit=7` (CORS `*`) | last-good 캐시 |
 | 김치프리미엄 | `api.bithumb.com/public/ticker/BTC_KRW` (CORS `*`) + `open.er-api.com/v6/latest/USD` (CORS `*`) + Bitget BTCUSDT | last-good 캐시 |
 | 글로벌 시총·도미넌스 | `api.coinlore.net/api/global/` (CORS `*`, BTC·ETH 도미넌스 모두 제공) | `api.coingecko.com/api/v3/global` → `api.coinpaprika.com/v1/global` → 캐시 |
-| 거시 캘린더 | 동일 출처 `data/ff_calendar_thisweek.json` (GitHub Actions가 `nfs.faireconomy.media/ff_calendar_thisweek.json` 에서 갱신) | "FF 라이브 직접 시도" 버튼(브라우저 CORS로 차단되면 스냅샷 유지) |
+| 거시 캘린더 | 동일 출처 `data/ff_calendar_thisweek.json` (`scripts/refresh_calendar.py` 또는 Actions 템플릿이 `nfs.faireconomy.media/ff_calendar_thisweek.json` 에서 갱신) | "FF 라이브 직접 시도" 버튼(브라우저 CORS로 차단되면 스냅샷 유지) |
 | 코인 심볼 허용목록 | `data/crypto_bases.json` (CoinGecko `/coins/list` 심볼 스냅샷, 빌드 시 번들) | — |
 
 > **참고**: 개발 중 공유 IP에서 CoinGecko `/api/v3/global` 이 간헐적으로 429를 반환해, 응답 필드가 동일한 CoinLore를 1차 소스로 두고 CoinGecko를 폴백 체인에 그대로 포함했습니다(`js/api.js` `fetchGlobal`). CoinGecko가 정상이면 폴백 경로에서 그대로 사용됩니다.
@@ -106,8 +106,7 @@ crt-chartlab-web/  (repo: hw3238/Crtchartlab)
 ├─ data/crypto_bases.json      # 코인 심볼 허용목록
 ├─ icons/                      # icon-192/512, maskable, apple-touch, favicon.svg
 ├─ manifest.json · sw.js · .nojekyll
-├─ .github/workflows/deploy.yml         # main push → GitHub Pages 배포
-├─ .github/workflows/refresh-data.yml   # 매일 08:17 KST FF 스냅샷 갱신
+├─ docs/github-workflows/       # Actions 워크플로 템플릿(deploy.yml, refresh-data.yml) + 사용법
 ├─ scripts/gen_icons.py · scripts/refresh_calendar.py
 ├─ .skills/                    # 내려받은 GitHub 스킬 원문
 ├─ APPLIED_SKILLS.md · README.md
@@ -127,10 +126,11 @@ python3 -m http.server 8000
 아이콘 재생성: `python3 scripts/gen_icons.py` (Pillow)
 캘린더 스냅샷 수동 갱신: `python3 scripts/refresh_calendar.py`
 
-## 배포
+## 배포 (현재 설정)
 
-- `main` 푸시 → `.github/workflows/deploy.yml` 이 `actions/deploy-pages` 로 정적 사이트를 배포합니다. (Settings → Pages → Source: **GitHub Actions**)
-- `refresh-data.yml` 은 매일 08:17 KST(23:17 UTC) + 수동 실행(`workflow_dispatch`)으로 ForexFactory 주간 스냅샷을 갱신·커밋합니다.
+- **라이브 서빙**: GitHub Pages 가 **`gh-pages` 브랜치(`/`)** 를 GitHub의 레거시 정적 빌드로 직접 서빙합니다. (`main` 푸시만으로는 갱신되지 않으므로 `git push origin main && git push origin main:gh-pages` 로 둘 다 올립니다.) `.nojekyll` 이 있어 Jekyll 처리를 건너뜁니다.
+- **왜 Actions 워크플로가 아닌가**: 이 환경의 GitHub 연결(GitHub App)에는 `Workflows`·`Pages` 권한이 없어 `.github/workflows/*.yml` 푸시와 Pages API 호출이 403으로 막혔습니다. 워크플로 파일 원본은 [docs/github-workflows/](./docs/github-workflows/)에 그대로 보관해 두었습니다(권한이 생기면 복사해 넣으면 `deploy.yml` 로 Actions 배포, `refresh-data.yml` 로 캘린더 자동 갱신이 동작).
+- **캘린더 스냅샷 갱신**: 지금은 `python3 scripts/refresh_calendar.py` 로 수동 갱신합니다(현재 스냅샷 `2026-12-25 09:00 KST` 기준, 51개 일정). 주간 피드가 새 주로 넘어가면 이 스크립트를 한 번 돌려 `data/` 를 커밋하면 됩니다.
 - 모든 경로는 상대 경로(`./`)라 `https://hw3238.github.io/Crtchartlab/` 하위 경로에서 그대로 동작합니다.
 
 ## 계산기 가정 & 면책
